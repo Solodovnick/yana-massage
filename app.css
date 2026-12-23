@@ -36,3 +36,13 @@ dt{font-weight:700;color:#583b4d;margin-top:8px}dd{line-height:1.4}.steps{paddin
 #dock .strip button{min-height:42px}
 @media (max-width:360px){.move-row{gap:8px}.move-label{font-size:14px}.motion-panel figcaption{font-size:12px}.motion-panel button{padding:6px 9px}}
 @media (orientation:landscape) and (max-height:500px){#head{position:relative}.motion-panel img{max-height:68vh}}
+.strip a{flex:1 0 auto;display:grid;place-items:center;min-height:42px;font-size:14px;font-weight:650;white-space:nowrap;padding:4px 10px;background:#fffcf8;border:1px solid var(--line);border-radius:9px}
+.strip.subzones a{font-size:13px}
+.strip a[aria-current]{background:var(--pale);color:var(--plum);border-color:#b698a8}
+.strip.zones a[aria-current]{background:var(--plum);color:white}
+.unified{margin-top:14px}
+.catalog-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.catalog-row .move-row{flex:1;min-width:0;border:0}
+.catalog-row .move-row img{width:24%;object-fit:contain}
+.catalog-row .add-order{padding:4px;min-width:43px;min-height:43px;font-size:23px}
+.catalog-row .move-label{overflow-wrap:anywhere}

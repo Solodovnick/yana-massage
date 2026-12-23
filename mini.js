@@ -10,7 +10,7 @@ function link(hash,text,cls=''){const e=node('a',text,cls);e.href=hash;return e}
 function button(text,cls,act){const e=node('button',text,cls);e.type='button';e.onclick=act;return e}
 function primaryNav(active){
  const bar=node('nav','','primary-nav');
- for(const [hash,title] of [['#lesson/1','Уроки'],['#zones','По зонам'],['#reference','Анатомия']]){
+ for(const [hash,title] of [['#zones','По зонам'],['#lesson/1','Уроки'],['#reference','Анатомия']]){
   const a=link(hash,title);if(active===hash)a.setAttribute('aria-current','page');bar.append(a);
  }
  head.append(bar,orders.nav(active));
@@ -40,15 +40,12 @@ function showList(page,id,sub){
  const hash=location.hash;
  let rows,title;
  if(page==='zones'){
-  primaryNav('#zones');
-  const z=Object.hasOwn(catalogue.labels,id)?id:'back';
-  title=catalogue.labels[z];
-  segment(Object.entries(catalogue.labels).map(([k,v])=>['#zones/'+k,v]),'#zones/'+z);
-  const names=catalogue.areas[z];
-  const base='#zones/'+z;
-  segment([[base,'Все'],...names.map((a,i)=>[base+'/'+i,a])],sub===undefined?base:hash);
-  rows=catalogue.items.filter(c=>c.zone===z&&(!names[sub]||c.area===names[sub])).map(c=>({...index.get(code(c)),subtitle:c.detail}));
- }else if(page==='reference'){
+  exerciseList.show({getCard:c=>index.get(code(c)),code,restore:key=>{
+   previous=key;window.scrollTo(0,positions.get(key)||0);
+  }});
+  return;
+ }
+ if(page==='reference'){
   primaryNav('#reference');title='Анатомия';rows=model.reference.flatMap(g=>g.chapters);
  }else{
   primaryNav('#lesson/1');
@@ -59,7 +56,7 @@ function showList(page,id,sub){
    main.append(link('#lesson/1','‹ К урокам','back'));
   }else{
    title=l.short;rows=l.cards;
-   if(l.id===1)main.append(node('p','Массаж Яны','topname'),link('#practice','Практика с Сашей · 60 GIF  ›','practice-link'));
+   if(l.id===1)main.append(node('p','Массаж Яны','topname'));
   }
  }
  const input=node('input','','search'),list=node('div'),count=node('p','','meta');
@@ -92,33 +89,33 @@ function render(){
  if(previous)positions.set(previous,window.scrollY);
  previous=location.hash;
  head.replaceChildren();main.replaceChildren();dock.replaceChildren();dock.hidden=true;window.scrollTo(0,0);
- if(tg?.isVersionAtLeast('6.1'))location.hash==='#lesson/1'?tg.BackButton.hide():tg.BackButton.show();
+ if(tg?.isVersionAtLeast('6.1'))location.hash==='#zones'?tg.BackButton.hide():tg.BackButton.show();
  if(orders.route())return;
  const [page,id,...source]=location.hash.slice(1).split('/');
  if(page==='move'&&index.has(id)){
   const c=index.get(id),url=source.join('/');
-  head.append(link(/^((lesson|zones|practice|reference)(\/[^#]*)?)$/.test(url)?'#'+url:'#lesson/1','‹ К списку','back'),orders.nav());
+  head.append(link(/^((lesson|zones|practice|reference)(\/[^#]*)?)$/.test(url)?'#'+url:'#zones','‹ К списку','back'),orders.nav());
   main.append(node('p',c.subtitle,'eyebrow'),node('h1',c.title),motionPanel(c));
   if(c.kind)main.append(node('p',c.kind+' · Только для изучения','notice'));
  }else showList(page,id,source[0]);
 }
 async function start(){
  const launch=new URLSearchParams(location.search).get('open');
- const landing=launch==='orders'?'#orders':launch==='cart'?'#cart':'#lesson/1';
+ const landing=launch==='orders'?'#orders':launch==='cart'?'#cart':'#zones';
  if(!/^#(lesson|zones|practice|reference|move|cart|orders|receipt|copy|work)(\/|$)/.test(location.hash))
   history.replaceState(null,'',landing);
  history.scrollRestoration='manual';
  if(tg?.initData){tg.ready();tg.expand()}
  let depth=0;
- if(tg?.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>{if(depth>0)history.back();else location.hash='#lesson/1'});
+ if(tg?.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>{if(depth>0)history.back();else location.hash='#zones'});
  model=await fetch('catalog.json').then(r=>r.json());catalogue=model.catalogue;
  const zones=new Map(catalogue.items.map(c=>[code(c),c.detail]));
  const register=(c,title)=>{
   c.subtitle=[title,zones.get(code(c))||c.area].filter(Boolean).join(' · ');
   index.set(code(c),c);
  };
- for(const l of model.lessons)for(const c of l.cards)register(c,l.short);
- for(const c of catalogue.items)if(c.part)register(c,'Практика с Сашей');
+ for(const l of model.lessons)for(const c of l.cards)register(c,'Яна · '+l.short);
+ for(const c of catalogue.items)if(c.part)register(c,'Саша');
  for(const g of model.reference)for(const c of g.chapters)register(c,g.title);
  orders.init();
  history.replaceState({depth:0},'',location.href);

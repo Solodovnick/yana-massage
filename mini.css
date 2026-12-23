@@ -1,10 +1,6 @@
 #head{padding-top:calc(6px + env(safe-area-inset-top,0px))}
 #dock{padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}
 h1{font-size:29px;overflow-wrap:anywhere}
-.catalog-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
-.catalog-row .move-row{flex:1;min-width:0;border:0}
-.catalog-row .move-row img{width:24%;object-fit:contain}
-.catalog-row .add-order{padding:4px;min-width:43px;min-height:43px;font-size:23px}
 .search{appearance:none}
 .segment{display:flex;gap:6px;overflow:auto;padding-bottom:6px;scrollbar-width:none}
 .segment a{flex:auto;white-space:nowrap;min-height:41px;padding:8px 12px}

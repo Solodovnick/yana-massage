@@ -12,8 +12,8 @@ const orders=(()=>{
       const id=code(c),detail=areas.get(id)||c.area;
       cards.set(id,{...c,id,subtitle:[section,detail].filter(Boolean).join(' · ')});
     };
-    for(const l of model.lessons)for(const c of l.exercises||l.cards)index(c,l.short||'Урок '+l.id);
-    for(const c of catalogue.items)if(c.part)index(c,'Практика с Сашей');
+    for(const l of model.lessons)for(const c of l.exercises||l.cards)index(c,'Яна · '+(l.short||'Урок '+l.id));
+    for(const c of catalogue.items)if(c.part)index(c,'Саша');
     for(const g of model.reference)for(const c of g.chapters)index(c,g.title);
     try{db=JSON.parse(localStorage.getItem(key))}catch{}
     db||={cart:empty(),history:[]};
