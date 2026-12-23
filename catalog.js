@@ -29,7 +29,9 @@ const exerciseList=(()=>{
     input.type='search';input.value=query;input.placeholder='Движение, зона или имя';
     input.setAttribute('aria-label','Поиск по движению, зоне или имени');
     count.setAttribute('role','status');
-    main.append(node('h1',zone?labels[zone]:'Яна и Саша'),input,count,list);
+    const title=node('div','','map-title');
+    title.append(bodyMap.backTo(zone?'#map/'+zone:'#map'),node('h1',area||labels[zone]||'Яна и Саша'));
+    main.append(title,input,count,list);
     const groups=[];
     function group(title,rows){
       if(!rows.length)return;
@@ -85,5 +87,5 @@ const exerciseList=(()=>{
     input.oninput=()=>{query=input.value;draw();restore(location.hash+'|'+query);window.scrollTo(0,0)};
     draw();restore(location.hash+'|'+query);
   }
-  return {show};
+  return {show,setQuery(value){query=value}};
 })();

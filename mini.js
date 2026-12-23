@@ -10,7 +10,7 @@ function link(hash,text,cls=''){const e=node('a',text,cls);e.href=hash;return e}
 function button(text,cls,act){const e=node('button',text,cls);e.type='button';e.onclick=act;return e}
 function primaryNav(active){
  const bar=node('nav','','primary-nav');
- for(const [hash,title] of [['#zones','По зонам'],['#lesson/1','Уроки'],['#reference','Анатомия']]){
+ for(const [hash,title] of [['#map','Карта'],['#zones','Списком'],['#lesson/1','Уроки'],['#reference','Анатомия']]){
   const a=link(hash,title);if(active===hash)a.setAttribute('aria-current','page');bar.append(a);
  }
  head.append(bar,orders.nav(active));
@@ -89,8 +89,8 @@ function render(){
  if(previous)positions.set(previous,window.scrollY);
  previous=location.hash;
  head.replaceChildren();main.replaceChildren();dock.replaceChildren();dock.hidden=true;window.scrollTo(0,0);
- if(tg?.isVersionAtLeast('6.1'))location.hash==='#zones'?tg.BackButton.hide():tg.BackButton.show();
- if(orders.route())return;
+ if(tg?.isVersionAtLeast('6.1'))location.hash==='#map'?tg.BackButton.hide():tg.BackButton.show();
+ if(bodyMap.route()||orders.route())return;
  const [page,id,...source]=location.hash.slice(1).split('/');
  if(page==='move'&&index.has(id)){
   const c=index.get(id),url=source.join('/');
@@ -101,13 +101,13 @@ function render(){
 }
 async function start(){
  const launch=new URLSearchParams(location.search).get('open');
- const landing=launch==='orders'?'#orders':launch==='cart'?'#cart':'#zones';
- if(!/^#(lesson|zones|practice|reference|move|cart|orders|receipt|copy|work)(\/|$)/.test(location.hash))
+ const landing=launch==='orders'?'#orders':launch==='cart'?'#cart':'#map';
+ if(!/^#(map|lesson|zones|practice|reference|move|cart|orders|receipt|copy|work)(\/|$)/.test(location.hash))
   history.replaceState(null,'',landing);
  history.scrollRestoration='manual';
  if(tg?.initData){tg.ready();tg.expand()}
  let depth=0;
- if(tg?.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>{if(depth>0)history.back();else location.hash='#zones'});
+ if(tg?.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>{if(depth>0)history.back();else location.hash='#map'});
  model=await fetch('catalog.json').then(r=>r.json());catalogue=model.catalogue;
  const zones=new Map(catalogue.items.map(c=>[code(c),c.detail]));
  const register=(c,title)=>{
