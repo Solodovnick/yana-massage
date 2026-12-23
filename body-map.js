@@ -177,7 +177,7 @@ function diagram(view,markup,description){
  svg.innerHTML=markup;
  function pick(e){
   const area=e.target.closest('[data-do]');
-  if(area)location.hash='#map/'+area.dataset.do;
+  if(area)location.hash=(area.dataset.do.includes('/')?'#zones/':'#map/')+area.dataset.do;
  }
  svg.onclick=pick;
  svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
@@ -211,7 +211,7 @@ function home(){
   const norm=t=>t.toLowerCase().replace(/ё/g,'е');
   const words=norm(q).split(/\s+/);
   for(const [key,names] of Object.entries(areas))names.forEach((name,i)=>{
-    if(words.every(w=>norm(labels[key]+' '+name).includes(w)))found.append(link('#map/'+key+'/'+i,labels[key]+' · '+name))
+    if(words.every(w=>norm(labels[key]+' '+name).includes(w)))found.append(link('#zones/'+key+'/'+i,labels[key]+' · '+name))
   });
   const a=link('#zones','Искать «'+q+'» в упражнениях');
   a.onclick=()=>exerciseList.setQuery(q);found.prepend(a)
@@ -227,33 +227,19 @@ function allZones(){
  }
  const all=link('#zones','Все упражнения','map-go');all.append(icon('Go'));main.append(all)
 }
-function showZone(z,sel){
- const name=labels[z],active=areas[z][sel],returnTo='#map/'+z;
- main.append(top(name,'#map'),node('p','Выберите подзону'),diagram('0 105 412 351',submap(z,sel),name));
+function showZone(z){
+ const name=labels[z];
+ main.append(top(name,'#map'),node('p','Выберите подзону'),diagram('0 105 412 351',submap(z,-1),name));
  const menu=node('nav','','map-menu');
  areas[z].forEach((a,i)=>{
-   const row=link(returnTo+'/'+i,'','map-choice'),marker=node('span','','map-number');
+   const row=link('#zones/'+z+'/'+i,'','map-choice'),marker=node('span','','map-number');
    if(noPin(z,i))marker.append(icon('List',16));else marker.textContent=i+1;
    row.append(marker,node('span',a));
    if(noPin(z,i)&&(z==='face'||z==='belly'))row.append(node('small','Этап занятия'));
    row.append(icon('Right',16));menu.append(row)
  });
  const all=link('#zones/'+z,'Все упражнения','map-go');all.append(icon('Go'));main.append(menu,all);
- if(!active)return;
- const shade=node('div','','map-shade'),card=node('section','','map-popup');
- card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',active);
- const stage=(z==='face'||z==='belly')&&noPin(z,sel);
- const title=top(active,returnTo);
- const go=link('#zones/'+z+'/'+sel,stage?'Открыть этап':'Открыть упражнения','map-go');go.append(icon('Go'));
- card.append(node('span',name+(stage?' · Этап занятия':'')),title,go);shade.append(card);
- for(const child of main.children)child.inert=true;
- main.append(shade);
- const close=title.querySelector('a');
- function dismiss(){if(history.state?.mapParent===returnTo)history.back();else location.replace(returnTo)}
- close.onclick=e=>{e.preventDefault();dismiss()};
- shade.onclick=e=>{if(e.target===shade)dismiss()};
- shade.onkeydown=e=>{if(e.key==='Escape')dismiss()};
- close.focus({preventScroll:true})
+
 }
 let last='';
 function route(){
@@ -267,8 +253,14 @@ function route(){
  if(z==='list')allZones();
  else if(Object.prototype.hasOwnProperty.call(areas,z)){
   const sel=areas[z].findIndex((a,i)=>String(i)===raw);
-  if(sel>=0&&previous==='#map/'+z)history.replaceState({...history.state,mapParent:previous},'',location.href);
-  showZone(z,sel)
+  if(sel>=0){
+   history.replaceState(history.state,'','#zones/'+z+'/'+sel);
+   last=location.hash;
+   document.body.classList.remove('map-open');
+   head.hidden=false;
+   return false;
+  }
+  showZone(z)
  }else home();
  return true
 }
