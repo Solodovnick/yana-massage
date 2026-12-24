@@ -101,21 +101,22 @@ function render(){
 }
 async function start(){
  const launch=new URLSearchParams(location.search).get('open');
- const landing=launch==='orders'?'#orders':launch==='cart'?'#cart':'#map';
+ const landing=launch==='li'?'#zones':launch==='orders'?'#orders':launch==='cart'?'#cart':'#map';
  if(!/^#(map|lesson|zones|practice|reference|move|cart|orders|receipt|copy|work)(\/|$)/.test(location.hash))
   history.replaceState(null,'',landing);
+ if(launch==='li'&&location.hash==='#zones')exerciseList.setQuery('Li');
  history.scrollRestoration='manual';
  if(tg?.initData){tg.ready();tg.expand()}
  let depth=0;
  if(tg?.isVersionAtLeast('6.1'))tg.BackButton.onClick(()=>{if(depth>0)history.back();else location.hash='#map'});
- model=await fetch('catalog.json').then(r=>r.json());catalogue=model.catalogue;
+ model=await fetch('catalog.json?v=1.9').then(r=>r.json());catalogue=model.catalogue;
  const zones=new Map(catalogue.items.map(c=>[code(c),c.detail]));
  const register=(c,title)=>{
   c.subtitle=[title,zones.get(code(c))||c.area].filter(Boolean).join(' · ');
   index.set(code(c),c);
  };
  for(const l of model.lessons)for(const c of l.cards)register(c,'Яна · '+l.short);
- for(const c of catalogue.items)if(c.part)register(c,'Саша');
+ for(const c of catalogue.items)if(c.part||c.author)register(c,c.author||'Саша');
  for(const g of model.reference)for(const c of g.chapters)register(c,g.title);
  orders.init();
  history.replaceState({depth:0},'',location.href);

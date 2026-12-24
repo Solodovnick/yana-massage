@@ -13,7 +13,7 @@ const orders=(()=>{
       cards.set(id,{...c,id,subtitle:[section,detail].filter(Boolean).join(' · ')});
     };
     for(const l of model.lessons)for(const c of l.exercises||l.cards)index(c,'Яна · '+(l.short||'Урок '+l.id));
-    for(const c of catalogue.items)if(c.part)index(c,'Саша');
+    for(const c of catalogue.items)if(c.part||c.author)index(c,c.author||'Саша');
     for(const g of model.reference)for(const c of g.chapters)index(c,g.title);
     try{db=JSON.parse(localStorage.getItem(key))}catch{}
     db||={cart:empty(),history:[]};
@@ -66,6 +66,10 @@ const orders=(()=>{
     text.append(node('strong',(i+1)+'. '+c.title),node('small',c.subtitle));
     item.append(photo,text);return item;
   }
+  function telegramHint(ids){
+    if(ids.some(id=>cards.get(id)?.author==='Li'))
+      main.append(node('p','В заказе есть движения Li. Мастеру нужно открыть номер в Telegram-боте «Массаж Яны».','cue'));
+  }
   function basket(type){
     const repeat=type==='copy', draft=db[type],ids=draft?.ids||[];
     primaryNav('#cart');
@@ -88,6 +92,7 @@ const orders=(()=>{
       if(save({cart:empty()})){undo={type,draft};render()}
     }));
     main.append(node('p','Упражнений · '+ids.length,'eyebrow'));
+    telegramHint(ids);
     if(!busy&&draft.request_id){
       main.append(node('p','Номер ещё не получен. Повторите запрос, чтобы проверить этот заказ без дублирования.','cue'),
         button('Изменить состав','back',()=>{
@@ -135,6 +140,7 @@ const orders=(()=>{
     primaryNav('#orders');
     main.append(node('p','Номер заказа','eyebrow'),node('h1',e.order_id,'ticket'),node('p',privacy,'cue'),
       link('#orders','Мои заказы','mark wide'),node('h2','Упражнения · '+e.ids.length));
+    telegramHint(e.ids);
     e.ids.forEach((id,i)=>main.append(summary(id,i)));
   }
   function orderPage(){

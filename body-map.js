@@ -225,6 +225,9 @@ function allZones(){
   box.append(node('strong',name),node('small',areas[key].slice(0,2).join(' · ')));
   a.append(box,icon('Right',16));main.append(a)
  }
+ const li=link('#zones','Движения Li','map-choice');
+ li.onclick=()=>exerciseList.setQuery('Li');
+ li.append(icon('Right',16));main.append(li);
  const all=link('#zones','Все упражнения','map-go');all.append(icon('Go'));main.append(all)
 }
 function showZone(z){

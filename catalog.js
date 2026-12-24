@@ -18,6 +18,7 @@ const exerciseList=(()=>{
   function show({getCard,code,done,restore}){
     primaryNav('#zones');
     const {labels,areas,items}=catalogue;
+    const hasLi=items.some(c=>c.author==='Li');
     const [,key,sub]=location.hash.split('/');
     const zone=Object.keys(labels).find(z=>z===key);
     const base=zone?'#zones/'+zone:'#zones';
@@ -30,13 +31,13 @@ const exerciseList=(()=>{
     input.setAttribute('aria-label','Поиск по движению, зоне или имени');
     count.setAttribute('role','status');
     const title=node('div','','map-title');
-    title.append(bodyMap.backTo(zone?'#map/'+zone:'#map'),node('h1',area||labels[zone]||'Яна и Саша'));
+    title.append(bodyMap.backTo(zone?'#map/'+zone:'#map'),node('h1',area||labels[zone]||(hasLi?'Все упражнения':'Яна и Саша')));
     main.append(title,input,count,list);
     const groups=[];
     function group(title,rows){
       if(!rows.length)return;
       groups.push({title,rows:rows.map(entry=>{
-        const c=getCard(entry),name=entry.ref?'Анатомия · Татьяна Август':entry.part?'Саша':'Яна';
+        const c=getCard(entry),name=entry.author||(entry.ref?'Анатомия · Татьяна Август':entry.part?'Саша':'Яна');
         const detail=entry.detail||c.area;
         const text=[name,detail,c.kind?'Только для изучения':''].filter(Boolean).join(' · ');
         return {entry,c,text,author:normalize(name),search:normalize([title,c.title,text,c.kind].join(' '))};
@@ -55,10 +56,15 @@ const exerciseList=(()=>{
     }
     function draw(){
       const words=normalize(query).split(/\s+/);
+      function matches(row,word){
+        if(hasLi&&(word==='li'||word==='ли'))return row.author==='li';
+        if(word==='яна'||word==='саша')return row.author===word;
+        return row.search.includes(word);
+      }
       list.replaceChildren();
       let total=0,refs=0,marked=0;
       for(const group of groups){
-        const rows=group.rows.filter(r=>words.every(w=>w==='яна'||w==='саша'?r.author===w:r.search.includes(w)));
+        const rows=group.rows.filter(r=>words.every(w=>matches(r,w)));
         if(!rows.length)continue;
         const section=node('section','','zone-group'),heading=node('h2',group.title);
         heading.append(node('span',String(rows.length)));section.append(heading);
@@ -81,7 +87,7 @@ const exerciseList=(()=>{
         }
         list.append(section);
       }
-      count.textContent=['Яна и Саша · '+total,refs?'Анатомия · '+refs:'',marked?'Отмечено · '+marked:''].filter(Boolean).join('   /   ');
+      count.textContent=[(hasLi?'Упражнения':'Яна и Саша')+' · '+total,refs?'Анатомия · '+refs:'',marked?'Отмечено · '+marked:''].filter(Boolean).join('   /   ');
       if(!total&&!refs)list.append(node('p','Ничего не найдено. Измените запрос или выберите «Все зоны».','empty'));
     }
     input.oninput=()=>{query=input.value;draw();restore(location.hash+'|'+query);window.scrollTo(0,0)};
